@@ -124,9 +124,6 @@
     border:1px solid var(--line);
     border-radius:var(--radius);
     padding:14px 16px;
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:10px;
     margin-bottom:18px;
   }
   .km-card .label{font-size:11px;color:var(--ink-soft);font-weight:500;}
@@ -301,14 +298,8 @@
     </div>
 
     <div class="km-card" id="kmCard" style="display:none;">
-      <div>
-        <div class="label">Km recorridos</div>
-        <div class="valor" id="totalKm">0 km</div>
-      </div>
-      <div>
-        <div class="label">Costo de ese tanque</div>
-        <div class="valor gasto" id="totalCombustible">$0</div>
-      </div>
+      <div class="label">Km totales</div>
+      <div class="valor" id="totalKm">0 km</div>
     </div>
 
     <div class="filtro-cat" id="filtroCat" onclick="abrirModalCategorias()">
@@ -446,16 +437,10 @@ function render(){
 
   const gasolinaDelMes = delMes.filter(m => esCategoriaGasolina(m.categoria));
   const kmCard = document.getElementById('kmCard');
-  const todaGasolina = gasolinaOrdenada();
-  if(gasolinaDelMes.length > 0 && todaGasolina.length > 0){
-    const ultimo = todaGasolina[todaGasolina.length - 1];
-    const anterior = todaGasolina.length > 1 ? todaGasolina[todaGasolina.length - 2] : null;
-    const referencia = anterior || ultimo;
-    const kmMostrar = referencia.kmActual != null ? referencia.kmActual : 0;
-    const costoMostrar = anterior != null ? anterior.monto : ultimo.monto;
-    document.getElementById('totalKm').textContent = fmtKm(kmMostrar) + ' km';
-    document.getElementById('totalCombustible').textContent = fmtMoney(costoMostrar);
-    kmCard.style.display = 'grid';
+  if(gasolinaDelMes.length > 0){
+    const kmTotales = gasolinaDelMes.reduce((a,b)=> a + (b.kmActual != null ? Number(b.kmActual) : 0), 0);
+    document.getElementById('totalKm').textContent = fmtKm(kmTotales) + ' km';
+    kmCard.style.display = 'block';
   }else{
     kmCard.style.display = 'none';
   }
