@@ -1,7 +1,7 @@
 // Service worker: la app abre aunque no haya señal.
 // La página siempre intenta bajar la versión nueva primero (así ves los cambios al instante).
 // Los datos de Google Sheets NO se guardan aquí: siempre van directo a internet.
-const CACHE = 'ingresos-gastos-v1';
+const CACHE = 'ingresos-gastos-v2';
 const SHELL = ['./', './index.html', './manifest.json', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
