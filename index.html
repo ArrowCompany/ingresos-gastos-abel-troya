@@ -1,324 +1,282 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-tema="nocturno">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Ingresos">
-<meta name="theme-color" content="#F6F4EE">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gasolina">
+<meta name="theme-color" content="#0B0F0D">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Ingresos y Gastos</title>
+<script>
+  // Aplica el tema guardado antes de pintar (evita parpadeo)
+  try{ const t = localStorage.getItem('tema'); if(t) document.documentElement.dataset.tema = t; }catch(e){}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,500;0,700;0,800;1,800&family=Sora:wght@300;400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg: #F6F4EE;
-    --paper: #FFFFFF;
-    --ink: #1C2521;
-    --ink-soft: #63706A;
-    --emerald: #0F6B4C;
-    --emerald-soft: #E4F0EA;
-    --brick: #B5453B;
-    --brick-soft: #F7E7E4;
-    --line: #E4E0D6;
-    --gold: #C89B3C;
-    --radius: 18px;
+  /* ================= TEMAS ================= */
+  /* 1. Nocturno — tablero de carro de noche, acento lima neón */
+  html[data-tema="nocturno"]{
+    --bg:#0B0F0D; --bg2:#0B0F0D; --paper:#141A17; --paper2:#1B231F;
+    --ink:#EEF5F0; --ink-soft:#8A9A91; --line:#232D28;
+    --acc:#B6FF3B; --acc-ink:#0B0F0D; --acc-soft:rgba(182,255,59,.12);
+    --gasto:#FF6B57; --gasto-soft:rgba(255,107,87,.12);
+    --font-h:'Space Grotesk',sans-serif; --font-b:'Space Grotesk',sans-serif; --font-n:'JetBrains Mono',monospace;
+    --radius:22px; --hero-bg:linear-gradient(140deg,#1B231F 0%,#141A17 60%); --hero-glow:0 0 0 1px rgba(182,255,59,.25), 0 18px 50px -20px rgba(182,255,59,.35);
+    --h-size:28px; --h-weight:700; --h-tt:none; --h-ls:-.02em;
+    --shadow:none;
   }
+  /* 2. Pista — estilo carrera: negro, amarillo y rojo, letras condensadas */
+  html[data-tema="pista"]{
+    --bg:#F3F1EA; --bg2:#F3F1EA; --paper:#FFFFFF; --paper2:#F7F5EF;
+    --ink:#111111; --ink-soft:#6B6B6B; --line:#111111;
+    --acc:#FFD21F; --acc-ink:#111111; --acc-soft:#FFF4C2;
+    --gasto:#E1251B; --gasto-soft:#FDE3E1;
+    --font-h:'Barlow Condensed',sans-serif; --font-b:'Space Grotesk',sans-serif; --font-n:'Barlow Condensed',sans-serif;
+    --radius:6px; --hero-bg:#111111; --hero-glow:6px 6px 0 #E1251B;
+    --h-size:30px; --h-weight:800; --h-tt:uppercase; --h-ls:0;
+    --shadow:4px 4px 0 #111;
+  }
+  /* 3. Aurora — vidrio esmerilado sobre degradado azul-violeta */
+  html[data-tema="aurora"]{
+    --bg:#140F2E; --bg2:radial-gradient(120% 70% at 10% 0%,#4B2FD1 0%,transparent 55%),radial-gradient(90% 60% at 100% 30%,#0FB5C9 0%,transparent 55%),radial-gradient(80% 60% at 50% 100%,#E0457B 0%,transparent 60%),#140F2E;
+    --paper:rgba(255,255,255,.09); --paper2:rgba(255,255,255,.14);
+    --ink:#FFFFFF; --ink-soft:rgba(255,255,255,.65); --line:rgba(255,255,255,.16);
+    --acc:#FFFFFF; --acc-ink:#2A1C7A; --acc-soft:rgba(255,255,255,.16);
+    --gasto:#FFB4C6; --gasto-soft:rgba(255,180,198,.16);
+    --font-h:'Sora',sans-serif; --font-b:'Sora',sans-serif; --font-n:'Sora',sans-serif;
+    --radius:26px; --hero-bg:rgba(255,255,255,.12); --hero-glow:0 20px 60px -20px rgba(0,0,0,.5);
+    --h-size:28px; --h-weight:600; --h-tt:none; --h-ls:-.01em;
+    --shadow:none;
+  }
+
   *{box-sizing:border-box;}
-  html{-webkit-text-size-adjust:100%;}
+  html{-webkit-text-size-adjust:100%;background:var(--bg);}
   body{
-    margin:0;
-    -webkit-tap-highlight-color:transparent;
+    margin:0; min-height:100vh;
+    background:var(--bg2); background-attachment:fixed;
+    color:var(--ink); font-family:var(--font-b);
+    -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent;
     overscroll-behavior-y:none;
-    background:var(--bg);
-    color:var(--ink);
-    font-family:'Inter',sans-serif;
-    -webkit-font-smoothing:antialiased;
   }
-  .app{
-    max-width:480px;
-    margin:0 auto;
-    min-height:100vh;
-    background:var(--bg);
-    padding-bottom:calc(40px + env(safe-area-inset-bottom));
-  }
-  header{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    padding:calc(22px + env(safe-area-inset-top)) 20px 14px;
-  }
-  header h1{
-    font-family:'Fraunces',serif;
-    font-weight:600;
-    font-size:26px;
-    margin:0;
-    letter-spacing:-0.01em;
-  }
-  header .icon-btn{
-    width:40px;height:40px;
-    border-radius:50%;
-    border:1px solid var(--line);
-    background:var(--paper);
-    display:flex;align-items:center;justify-content:center;
-    cursor:pointer;
-    color:var(--emerald);
-  }
+  .app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:calc(40px + env(safe-area-inset-bottom));}
+  .card-base{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);}
+  html[data-tema="aurora"] .card-base, html[data-tema="aurora"] .modal{-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);}
+  html[data-tema="pista"] .card-base{border-width:2px;}
+
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(18px + env(safe-area-inset-top)) 20px 16px;}
+  .titulo{display:flex;align-items:center;gap:10px;}
+  .titulo .logo{width:38px;height:38px;border-radius:12px;background:var(--acc);color:var(--acc-ink);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  html[data-tema="pista"] .titulo .logo{border-radius:4px;border:2px solid #111;transform:skewX(-8deg);}
+  .titulo .logo svg{width:20px;height:20px;}
+  header h1{white-space:nowrap;font-family:var(--font-h);font-weight:var(--h-weight);font-size:var(--h-size);text-transform:var(--h-tt);letter-spacing:var(--h-ls);margin:0;line-height:1;}
+  html[data-tema="pista"] header h1{font-style:italic;}
+  .acciones{display:flex;gap:8px;}
+  .icon-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+  html[data-tema="pista"] .icon-btn{border-radius:4px;border-width:2px;}
   .icon-btn svg{width:18px;height:18px;}
 
   main{padding:0 20px;}
 
+  .mes-selector{display:flex;align-items:center;justify-content:space-between;padding:6px;margin-bottom:14px;}
+  .mes-selector button{width:40px;height:40px;border:none;background:transparent;color:var(--ink);font-size:22px;cursor:pointer;border-radius:12px;}
+  .mes-selector span{font-family:var(--font-h);font-weight:600;font-size:18px;text-transform:capitalize;}
+  html[data-tema="pista"] .mes-selector span{text-transform:uppercase;font-size:22px;font-weight:800;font-style:italic;}
+
+  /* Fila: km + inversión */
+  .fila{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+  .stat{padding:16px 16px 14px;}
+  .stat .label{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink-soft);font-weight:600;display:flex;align-items:center;gap:6px;}
+  .stat .label svg{width:14px;height:14px;}
+  .stat .valor{font-family:var(--font-n);font-weight:700;font-size:28px;margin-top:8px;letter-spacing:-.02em;white-space:nowrap;}
+  html[data-tema="pista"] .stat .valor{font-size:38px;font-weight:800;font-style:italic;}
+  .stat .valor small{font-size:14px;color:var(--ink-soft);font-weight:500;margin-left:3px;}
+  .stat.inversion .valor{color:var(--gasto);}
+
+  /* Rendimiento */
+  .hero{background:var(--hero-bg);box-shadow:var(--hero-glow);border-radius:var(--radius);padding:20px;margin-bottom:18px;border:1px solid var(--line);position:relative;overflow:hidden;}
+  html[data-tema="pista"] .hero{color:#fff;border:2px solid #111;}
+  html[data-tema="aurora"] .hero{-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);}
+  .hero .label{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink-soft);font-weight:600;}
+  html[data-tema="pista"] .hero .label{color:#FFD21F;}
+  .hero .grande{display:flex;align-items:baseline;gap:8px;margin-top:6px;}
+  .hero .grande .num{font-family:var(--font-n);font-size:58px;font-weight:700;line-height:1;color:var(--acc);letter-spacing:-.03em;}
+  html[data-tema="pista"] .hero .grande .num{font-size:78px;font-weight:800;font-style:italic;color:#FFD21F;}
+  .hero .grande .u{font-size:16px;font-weight:600;color:var(--ink-soft);}
+  html[data-tema="pista"] .hero .grande .u{color:#fff;}
+  .hero .sub{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);}
+  html[data-tema="pista"] .hero .sub{border-top:2px dashed #444;}
+  .hero .sub div{font-size:11px;color:var(--ink-soft);}
+  html[data-tema="pista"] .hero .sub div{color:#bbb;}
+  .hero .sub b{display:block;font-family:var(--font-n);font-size:16px;color:var(--ink);margin-top:3px;}
+  html[data-tema="pista"] .hero .sub b{color:#fff;font-size:20px;font-style:italic;}
+  .hero .nota{font-size:12px;color:var(--ink-soft);margin-top:12px;}
+  html[data-tema="pista"] .hero .nota{color:#bbb;}
+  .hero .vacio-hero{font-size:13px;color:var(--ink-soft);margin-top:8px;line-height:1.45;}
+  .hero .deco{position:absolute;right:-18px;top:-18px;width:120px;height:120px;color:var(--acc);opacity:.08;}
+  html[data-tema="pista"] .hero .deco{color:#FFD21F;opacity:.15;}
+
   .btn-agregar{
-    width:100%;
-    background:var(--emerald);
-    color:#fff;
-    border:none;
-    border-radius:14px;
-    padding:16px;
-    font-family:'Inter';
-    font-weight:600;
-    font-size:16px;
-    cursor:pointer;
-    display:flex;align-items:center;justify-content:center;gap:8px;
-    margin-bottom:18px;
-    transition:transform .15s ease, background .15s ease;
+    width:100%;background:var(--acc);color:var(--acc-ink);border:none;border-radius:calc(var(--radius) - 6px);
+    padding:17px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
+    font-family:var(--font-h);font-weight:700;font-size:17px;margin-bottom:22px;
   }
-  .btn-agregar:active{transform:scale(.98);}
+  html[data-tema="pista"] .btn-agregar{border:2px solid #111;box-shadow:4px 4px 0 #111;text-transform:uppercase;font-size:22px;font-style:italic;font-weight:800;}
+  html[data-tema="aurora"] .btn-agregar{box-shadow:0 12px 30px -10px rgba(0,0,0,.45);}
 
-  .mes-selector{
-    display:flex;align-items:center;justify-content:space-between;
-    background:var(--paper);
-    border:1px solid var(--line);
-    border-radius:14px;
-    padding:10px 8px;
-    margin-bottom:16px;
-  }
-  .mes-selector button{
-    width:36px;height:36px;border-radius:50%;border:none;background:transparent;
-    color:var(--ink-soft);font-size:18px;cursor:pointer;
-  }
-  .mes-selector button:active{background:var(--bg);}
-  .mes-selector span{
-    font-family:'Fraunces',serif;font-weight:600;font-size:16px;text-transform:capitalize;
-  }
+  .filtro-cat{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;margin-bottom:18px;cursor:pointer;font-size:14px;color:var(--ink-soft);}
+  .filtro-cat .chip-x{display:none;font-size:13px;padding:2px 8px;}
+  .filtro-cat.activo{color:var(--ink);font-weight:600;}
+  .filtro-cat.activo .chip-x{display:inline;}
 
-  .resumen{
-    display:grid;
-    grid-template-columns:1fr 1fr 1fr;
-    gap:8px;
-    margin-bottom:22px;
-  }
-  .resumen .card{
-    border-radius:14px;
-    padding:12px 10px;
-    text-align:center;
-  }
-  .resumen .card.ingresos{background:var(--emerald-soft);}
-  .resumen .card.gastos{background:var(--brick-soft);}
-  .resumen .card.balance{background:var(--paper); border:1px solid var(--line);}
-  .resumen .card .label{font-size:11px;color:var(--ink-soft);font-weight:500;}
-  .resumen .card .valor{
-    font-family:'JetBrains Mono',monospace;
-    font-weight:700;
-    font-size:17px;
-    margin-top:2px;
-  }
-  .resumen .card.ingresos .valor{color:var(--emerald);}
-  .resumen .card.gastos .valor{color:var(--brick);}
-
-  .km-card{
-    background:var(--paper);
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    padding:14px 16px;
-    margin-bottom:18px;
-  }
-  .km-card .label{font-size:11px;color:var(--ink-soft);font-weight:500;}
-  .km-card .valor{
-    font-family:'JetBrains Mono',monospace;
-    font-weight:700;
-    font-size:18px;
-    margin-top:2px;
-  }
-  .km-card .valor.gasto{color:var(--brick);}
-
-  .filtro-cat{
-    display:flex;align-items:center;gap:8px;
-    background:var(--paper);
-    border:1px solid var(--line);
-    border-radius:14px;
-    padding:12px 14px;
-    margin-bottom:14px;
-    cursor:pointer;
-  }
-  .filtro-cat .txt{flex:1;font-size:14px;color:var(--ink-soft);}
-  .filtro-cat.activo{border-color:var(--emerald); background:var(--emerald-soft);}
-  .filtro-cat.activo .txt{color:var(--emerald);font-weight:600;}
-  .chip-x{
-    display:none;
-    width:20px;height:20px;border-radius:50%;
-    background:var(--emerald);color:#fff;
-    align-items:center;justify-content:center;font-size:12px;
-  }
-  .filtro-cat.activo .chip-x{display:flex;}
-
-  .seccion-label{
-    font-size:12px;font-weight:600;letter-spacing:.06em;
-    color:var(--ink-soft);text-transform:uppercase;
-    margin:18px 0 10px 2px;
-  }
-
-  .lista{
-    background:var(--paper);
-    border-radius:var(--radius);
-    border:1px solid var(--line);
-    overflow:hidden;
-  }
-  .mov{
-    display:flex;align-items:center;justify-content:space-between;
-    padding:14px 16px;
-    border-bottom:1px solid var(--line);
-  }
+  .seccion-label{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft);font-weight:600;margin:0 4px 10px;}
+  html[data-tema="pista"] .seccion-label{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;font-style:italic;color:var(--ink);letter-spacing:.04em;}
+  .lista{overflow:hidden;}
+  .mov{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px;border-bottom:1px solid var(--line);}
+  html[data-tema="pista"] .mov{border-bottom-width:2px;}
   .mov:last-child{border-bottom:none;}
-  .mov .izq .desc{font-weight:600;font-size:14.5px;}
-  .mov .izq .meta{font-size:12px;color:var(--ink-soft);margin-top:2px;}
-  .mov .der{display:flex;align-items:center;gap:10px;}
-  .mov .monto{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:14.5px;}
-  .mov .monto.ingreso{color:var(--emerald);}
-  .mov .monto.gasto{color:var(--brick);}
-  .mov .del{
-    width:28px;height:28px;border:none;background:none;color:#B7ABA0;cursor:pointer;
-    display:flex;align-items:center;justify-content:center;
-  }
-  .mov .edit{
-    width:28px;height:28px;border:none;background:none;color:var(--emerald);cursor:pointer;
-    display:flex;align-items:center;justify-content:center;
-  }
+  .mov .ico{width:40px;height:40px;border-radius:12px;background:var(--acc-soft);color:var(--ink);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  html[data-tema="pista"] .mov .ico{border-radius:4px;background:#FFD21F;border:2px solid #111;}
+  .mov .ico svg{width:18px;height:18px;}
+  .mov .izq{flex:1;min-width:0;}
+  .mov .desc{font-weight:600;font-size:15px;text-transform:capitalize;}
+  .mov .meta{font-size:12px;color:var(--ink-soft);margin-top:3px;line-height:1.4;}
+  .mov .rend{display:inline-block;margin-top:6px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;background:var(--acc-soft);color:var(--ink);font-family:var(--font-n);}
+  html[data-tema="nocturno"] .mov .rend{color:var(--acc);}
+  html[data-tema="pista"] .mov .rend{border-radius:3px;background:#111;color:#FFD21F;font-size:13px;}
+  .mov .rend.curso{background:transparent;border:1px dashed var(--line);color:var(--ink-soft);font-family:var(--font-b);font-weight:500;}
+  .mov .der{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
+  .mov .monto{font-family:var(--font-n);font-weight:700;font-size:16px;white-space:nowrap;}
+  html[data-tema="pista"] .mov .monto{font-size:22px;font-style:italic;}
+  .mov .monto.gasto{color:var(--gasto);}
+  .mov .monto.ingreso{color:var(--acc);}
+  html[data-tema="pista"] .mov .monto.ingreso{color:#0F8A3C;}
+  .mov .btns{display:flex;gap:2px;}
+  .mov .btns button{border:none;background:transparent;font-size:14px;cursor:pointer;padding:4px 6px;opacity:.75;color:var(--ink);}
 
-  .vacio{
-    text-align:center;
-    padding:40px 20px;
-    color:var(--ink-soft);
-    font-size:14px;
-  }
+  .vacio,.estado-carga{text-align:center;padding:30px 20px;color:var(--ink-soft);font-size:13px;}
 
-  /* Modal agregar */
-  .overlay{
-    position:fixed;inset:0;background:rgba(28,37,33,.45);
-    display:none;align-items:flex-end;justify-content:center;
-    z-index:50;
-  }
+  /* Modales */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:50;}
   .overlay.show{display:flex;}
   .modal{
-    background:var(--paper);
-    width:100%;max-width:480px;
-    border-radius:22px 22px 0 0;
-    padding:22px 20px calc(22px + env(safe-area-inset-bottom));
-    animation:subir .25s ease;
+    width:100%;max-width:480px;background:var(--paper2);color:var(--ink);
+    border-radius:var(--radius) var(--radius) 0 0;
+    padding:22px 20px calc(22px + env(safe-area-inset-bottom));max-height:90vh;overflow-y:auto;
+    border:1px solid var(--line);border-bottom:none;
   }
-  @keyframes subir{from{transform:translateY(30px);opacity:0;}to{transform:translateY(0);opacity:1;}}
-  .modal h2{font-family:'Fraunces',serif;font-weight:600;font-size:20px;margin:0 0 16px;}
-  .tipo-toggle{display:flex;gap:8px;margin-bottom:14px;}
-  .tipo-toggle button{
-    flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);
-    background:var(--paper);font-weight:600;font-size:14px;cursor:pointer;color:var(--ink-soft);
-  }
-  .tipo-toggle button.on-gasto{background:var(--brick-soft);border-color:var(--brick);color:var(--brick);}
-  .tipo-toggle button.on-ingreso{background:var(--emerald-soft);border-color:var(--emerald);color:var(--emerald);}
-
-  .campo{margin-bottom:12px;}
-  .campo label{font-size:12px;font-weight:600;color:var(--ink-soft);display:block;margin-bottom:5px;}
-  .campo input, .campo select{
-    width:100%;padding:12px 12px;border-radius:11px;border:1px solid var(--line);
-    font-family:'Inter';font-size:15px;background:var(--bg);color:var(--ink);
-  }
-  .campo input:focus, .campo select:focus{outline:2px solid var(--emerald);outline-offset:0;}
-
+  html[data-tema="nocturno"] .modal{background:#141A17;}
+  html[data-tema="pista"] .modal{background:#fff;border:2px solid #111;border-bottom:none;}
+  html[data-tema="aurora"] .modal{background:rgba(30,22,70,.88);}
+  .modal h2{font-family:var(--font-h);font-weight:700;font-size:22px;margin:0 0 16px;}
+  html[data-tema="pista"] .modal h2{text-transform:uppercase;font-style:italic;font-size:28px;}
+  .tipo-toggle{display:flex;gap:8px;margin-bottom:16px;}
+  .tipo-toggle button{flex:1;padding:11px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink-soft);font-family:var(--font-b);font-weight:600;cursor:pointer;}
+  .tipo-toggle .on-gasto{background:var(--gasto-soft);color:var(--gasto);border-color:var(--gasto);}
+  .tipo-toggle .on-ingreso{background:var(--acc-soft);color:var(--ink);border-color:var(--acc);}
+  .campo{margin-bottom:14px;}
+  .campo label{display:block;font-size:12px;color:var(--ink-soft);margin-bottom:6px;font-weight:500;}
+  .campo input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:var(--font-b);font-size:16px;outline:none;}
+  html[data-tema="pista"] .campo input{border:2px solid #111;border-radius:4px;}
+  .campo input:focus{border-color:var(--acc);}
+  html[data-tema="pista"] .campo input:focus{border-color:#E1251B;}
   .chips-categorias{display:flex;flex-wrap:wrap;gap:8px;}
-  .chip-cat{
-    border:1px solid var(--line);border-radius:20px;padding:7px 14px;font-size:13.5px;
-    background:var(--paper);color:var(--ink);cursor:pointer;font-weight:500;
-  }
-  .chip-cat.activo{background:var(--emerald-soft);border-color:var(--emerald);color:var(--emerald);}
-  .chip-cat.nueva{border-style:dashed;color:var(--ink-soft);display:flex;align-items:center;gap:4px;}
-
-  .modal-btns{display:flex;gap:10px;margin-top:18px;}
-  .modal-btns button{
-    flex:1;padding:14px;border-radius:12px;border:none;font-weight:600;font-size:15px;cursor:pointer;
-  }
-  .btn-cancelar{background:var(--bg);color:var(--ink-soft);}
-  .btn-guardar{background:var(--emerald);color:#fff;}
-  .btn-guardar:disabled{opacity:.5;}
-
-  /* Modal categorías */
-  .cat-list{max-height:50vh;overflow-y:auto;}
-  .cat-item{
-    padding:14px 4px;border-bottom:1px solid var(--line);
-    display:flex;align-items:center;justify-content:space-between;cursor:pointer;
-    font-family:'Fraunces',serif;font-weight:600;font-size:17px;
-  }
-  .cat-item .n{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-soft);font-weight:500;}
+  .chip-cat{padding:8px 14px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--ink);font-family:var(--font-b);font-size:13px;cursor:pointer;text-transform:capitalize;}
+  .chip-cat.activo{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600;}
+  .chip-cat.nueva{border-style:dashed;color:var(--ink-soft);}
+  .ayuda{font-size:12px;color:var(--ink-soft);margin-top:6px;line-height:1.4;}
+  .modal-btns{display:flex;gap:10px;margin-top:8px;}
+  .btn-cancelar,.btn-guardar{flex:1;padding:14px;border-radius:14px;font-family:var(--font-b);font-weight:600;font-size:15px;cursor:pointer;}
+  .btn-cancelar{background:transparent;border:1px solid var(--line);color:var(--ink);}
+  .btn-guardar{background:var(--acc);border:none;color:var(--acc-ink);}
+  html[data-tema="pista"] .btn-guardar{border:2px solid #111;}
+  .btn-guardar:disabled{opacity:.6;}
+  .cat-item{display:flex;justify-content:space-between;padding:14px 4px;border-bottom:1px solid var(--line);cursor:pointer;text-transform:capitalize;}
+  .cat-item .n{font-family:var(--font-n);font-size:12px;color:var(--ink-soft);}
   .cat-item:last-child{border-bottom:none;}
-  .cat-item.todas{color:var(--emerald);}
+  .cat-item.todas{color:var(--acc);font-weight:600;}
+  html[data-tema="pista"] .cat-item.todas{color:#E1251B;}
 
-  .toast{
-    position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
-    background:var(--ink);color:#fff;padding:10px 18px;border-radius:30px;
-    font-size:13px;z-index:80;opacity:0;pointer-events:none;transition:opacity .2s;
-  }
+  /* Selector de diseño */
+  .temas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;}
+  .tema-op{border:2px solid var(--line);border-radius:16px;padding:6px;cursor:pointer;background:transparent;color:var(--ink);font-family:var(--font-b);}
+  .tema-op.activo{border-color:var(--acc);}
+  html[data-tema="pista"] .tema-op.activo{border-color:#E1251B;}
+  .tema-op .mini{height:84px;border-radius:11px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:8px;gap:4px;}
+  .tema-op .mini i{display:block;height:8px;border-radius:4px;}
+  .tema-op span{display:block;font-size:12px;font-weight:600;margin-top:6px;}
+  .mini.n{background:#0B0F0D;} .mini.n i:nth-child(1){background:#B6FF3B;width:70%;} .mini.n i:nth-child(2){background:#232D28;} .mini.n i:nth-child(3){background:#FF6B57;width:45%;}
+  .mini.p{background:#F3F1EA;border:2px solid #111;} .mini.p i:nth-child(1){background:#111;height:22px;border-radius:2px;} .mini.p i:nth-child(2){background:#FFD21F;border-radius:2px;} .mini.p i:nth-child(3){background:#E1251B;width:45%;border-radius:2px;}
+  .mini.a{background:radial-gradient(90% 70% at 0% 0%,#4B2FD1,transparent 60%),radial-gradient(80% 60% at 100% 40%,#0FB5C9,transparent 60%),radial-gradient(80% 60% at 50% 100%,#E0457B,transparent 60%),#140F2E;} .mini.a i{background:rgba(255,255,255,.35);} .mini.a i:nth-child(1){background:#fff;width:70%;}
+  .precios{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+  .toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:30px;font-size:13px;z-index:80;opacity:0;pointer-events:none;transition:opacity .2s;}
   .toast.show{opacity:1;}
-
-  .estado-carga{text-align:center;padding:30px;color:var(--ink-soft);font-size:13px;}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-bomba" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 22h12M4 9h10M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.83a2 2 0 0 0-.59-1.42L18 5"/></symbol>
+  <symbol id="i-rayo" viewBox="0 0 24 24"><path fill="currentColor" d="M13 2 3 14h8l-1 8 10-12h-8l1-8z"/></symbol>
+  <symbol id="i-ruta" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 19 8 5M20 19 16 5M12 6v2M12 11v2M12 16v2"/></symbol>
+  <symbol id="i-plata" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol>
+</svg>
+
 <div class="app">
   <header>
-    <h1>Ingresos y gastos</h1>
-    <button class="icon-btn" onclick="cargarMovimientos()" title="Actualizar">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
-    </button>
+    <div class="titulo">
+      <div class="logo"><svg><use href="#i-rayo"/></svg></div>
+      <h1>Mi gasolina</h1>
+    </div>
+    <div class="acciones">
+      <button class="icon-btn" onclick="abrirModalTema()" title="Diseño">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="13.5" cy="6.5" r="1.2" fill="currentColor"/><circle cx="17.5" cy="10.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="7.5" r="1.2" fill="currentColor"/><circle cx="6.5" cy="12.5" r="1.2" fill="currentColor"/><path d="M12 2a10 10 0 0 0 0 20c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a6 6 0 0 0 6-6c0-4.4-4.5-8.6-10-8.6z"/></svg>
+      </button>
+      <button class="icon-btn" onclick="cargarMovimientos()" title="Actualizar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+      </button>
+    </div>
   </header>
 
   <main>
-    <button class="btn-agregar" onclick="abrirModalAgregar()">+ Agregar</button>
-
-    <div class="mes-selector">
+    <div class="mes-selector card-base">
       <button onclick="cambiarMes(-1)">‹</button>
       <span id="mesLabel"></span>
       <button onclick="cambiarMes(1)">›</button>
     </div>
 
-    <div class="resumen">
-      <div class="card ingresos">
-        <div class="label">Ingresos</div>
-        <div class="valor" id="totalIngresos">$0</div>
+    <div class="fila">
+      <div class="stat card-base">
+        <div class="label"><svg><use href="#i-ruta"/></svg>Km totales</div>
+        <div class="valor" id="totalKm">0<small>km</small></div>
       </div>
-      <div class="card gastos">
-        <div class="label">Gastos</div>
+      <div class="stat inversion card-base">
+        <div class="label"><svg><use href="#i-plata"/></svg>Inversión</div>
         <div class="valor" id="totalGastos">$0</div>
       </div>
-      <div class="card balance">
-        <div class="label">Balance</div>
-        <div class="valor" id="totalBalance">$0</div>
-      </div>
     </div>
 
-    <div class="km-card" id="kmCard" style="display:none;">
-      <div class="label">Km totales</div>
-      <div class="valor" id="totalKm">0 km</div>
+    <div class="hero" id="hero">
+      <svg class="deco"><use href="#i-rayo"/></svg>
+      <div class="label">Rendimiento · tanqueada anterior</div>
+      <div id="heroContenido"></div>
     </div>
 
-    <div class="filtro-cat" id="filtroCat" onclick="abrirModalCategorias()">
-      <span class="txt" id="filtroCatTxt">Elegir detalles — filtrar por categoría</span>
+    <button class="btn-agregar" onclick="abrirModalAgregar()">
+      <svg width="20" height="20"><use href="#i-bomba"/></svg> Registrar tanqueada
+    </button>
+
+    <div class="filtro-cat card-base" id="filtroCat" onclick="abrirModalCategorias()">
+      <span class="txt" id="filtroCatTxt">Filtrar por categoría</span>
       <span class="chip-x" onclick="event.stopPropagation(); quitarFiltro()">✕</span>
     </div>
 
     <div class="seccion-label" id="listaLabel">Movimientos del mes</div>
-    <div class="lista" id="lista">
+    <div class="lista card-base" id="lista">
       <div class="estado-carga">Cargando…</div>
     </div>
   </main>
@@ -327,7 +285,7 @@
 <!-- Modal agregar movimiento -->
 <div class="overlay" id="overlayAgregar">
   <div class="modal">
-    <h2 id="tituloModalAgregar">Nuevo movimiento</h2>
+    <h2 id="tituloModalAgregar">Nueva tanqueada</h2>
     <div class="tipo-toggle">
       <button type="button" id="btnGasto" onclick="elegirTipo('Gasto')">Gasto</button>
       <button type="button" id="btnIngreso" onclick="elegirTipo('Ingreso')">Ingreso</button>
@@ -335,22 +293,23 @@
     <div class="campo">
       <label>Categoría</label>
       <div id="chipsCategorias" class="chips-categorias"></div>
-      <div id="nuevaCategoriaForm" style="display:none;margin-top:8px;gap:8px;">
+      <div id="nuevaCategoriaForm" style="display:none;margin-top:8px;">
         <input type="text" id="inNuevaCategoria" placeholder="Nombre de la categoría" style="margin-bottom:6px;">
         <div style="display:flex;gap:8px;">
-          <button type="button" class="btn-cancelar" style="flex:1;padding:9px;font-size:13px;" onclick="cancelarNuevaCategoria()">Cancelar</button>
-          <button type="button" class="btn-guardar" style="flex:1;padding:9px;font-size:13px;" onclick="confirmarNuevaCategoria()">Agregar</button>
+          <button type="button" class="btn-cancelar" style="padding:9px;font-size:13px;" onclick="cancelarNuevaCategoria()">Cancelar</button>
+          <button type="button" class="btn-guardar" style="padding:9px;font-size:13px;" onclick="confirmarNuevaCategoria()">Agregar</button>
         </div>
       </div>
     </div>
     <div class="campo" id="campoKm" style="display:none;">
-      <label>Km recorridos con el gasto anterior</label>
+      <label>Km recorridos con la tanqueada anterior</label>
       <input type="number" id="inKmRecorrido" placeholder="Ej. 200.5" inputmode="decimal" step="0.01">
-      <div id="kmContextoPreview" style="font-size:12px;color:var(--ink-soft);margin-top:5px;"></div>
+      <div id="kmContextoPreview" class="ayuda"></div>
     </div>
     <div class="campo">
-      <label>Descripción (opcional)</label>
-      <input type="text" id="inDescripcion" placeholder="Ej. Queso, huevos y pan">
+      <label>Descripción</label>
+      <input type="text" id="inDescripcion" placeholder="Ej. 20 eco 10 super">
+      <div class="ayuda" id="ayudaDesc" style="display:none;">Escribe cuánto pusiste de cada gasolina, ej. <b>20 eco 10 super</b>. Si no pones nada se toma todo como Eco/Extra.</div>
     </div>
     <div class="campo">
       <label>Monto</label>
@@ -370,10 +329,33 @@
 <!-- Modal categorías -->
 <div class="overlay" id="overlayCategorias">
   <div class="modal">
-    <h2>Elegir detalles</h2>
-    <div class="cat-list" id="catList"></div>
+    <h2>Filtrar</h2>
+    <div id="catList"></div>
     <div class="modal-btns">
-      <button class="btn-cancelar" style="flex:1" onclick="cerrarModalCategorias()">Cerrar</button>
+      <button class="btn-cancelar" onclick="cerrarModalCategorias()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal diseño y precios -->
+<div class="overlay" id="overlayTema">
+  <div class="modal">
+    <h2>Diseño</h2>
+    <div class="temas">
+      <button class="tema-op" data-t="nocturno" onclick="ponerTema('nocturno')"><div class="mini n"><i></i><i></i><i></i></div><span>Nocturno</span></button>
+      <button class="tema-op" data-t="pista" onclick="ponerTema('pista')"><div class="mini p"><i></i><i></i><i></i></div><span>Pista</span></button>
+      <button class="tema-op" data-t="aurora" onclick="ponerTema('aurora')"><div class="mini a"><i></i><i></i><i></i></div><span>Aurora</span></button>
+    </div>
+    <div class="campo">
+      <label>Precio por galón (para calcular km/litro)</label>
+      <div class="precios">
+        <input type="number" id="inPrecioEco" inputmode="decimal" step="0.01" placeholder="Eco / Extra">
+        <input type="number" id="inPrecioSuper" inputmode="decimal" step="0.01" placeholder="Súper">
+      </div>
+      <div class="ayuda">Izquierda: Eco/Extra · Derecha: Súper. Cámbialos cuando suba o baje la gasolina.</div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-guardar" onclick="guardarPrecios()">Listo</button>
     </div>
   </div>
 </div>
@@ -384,6 +366,9 @@
 // ⚠️ Reemplaza esta URL con la de tu implementación de Apps Script (termina en /exec)
 const API_URL = "https://script.google.com/macros/s/AKfycbwoMsKoS3pEgc0Vpa2dlM8nk_Tht5qpWGycJeeninY_u2dNPE3kZrUsfQfdOkK14BOTvQ/exec";
 
+const LITROS_POR_GALON = 3.785;
+const PRECIOS_DEFECTO = { eco: 3.08, super: 4.90 };
+
 let movimientos = [];
 let mesActual = new Date();
 let tipoSeleccionado = 'Gasto';
@@ -393,28 +378,87 @@ let categoriaSeleccionada = '';
 
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 
+// ---------- utilidades ----------
+function ls(k, def){ try{ const v = localStorage.getItem(k); return v === null ? def : v; }catch(e){ return def; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+
 function fmtMoney(n){
   const signo = n < 0 ? '-' : '';
   return signo + '$' + Math.abs(n).toFixed(2).replace(/\.00$/, '');
 }
+function fmtKm(n){ return Number(n).toFixed(2).replace(/\.?0+$/, ''); }
+function fmt1(n){ return (Math.round(n * 10) / 10).toFixed(1); }
+function mesKey(date){ return date.getFullYear() + '-' + String(date.getMonth()+1).padStart(2,'0'); }
+function formatearFecha(f){ const [y,mo,d] = f.split('-'); return d + '/' + mo + '/' + y; }
+function fechaCorta(f){ const [y,mo,d] = f.split('-'); return d + '/' + mo; }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-function fmtKm(n){
-  return Number(n).toFixed(2).replace(/\.?0+$/, '');
+function precios(){
+  return {
+    eco: parseFloat(ls('precioEco', PRECIOS_DEFECTO.eco)) || PRECIOS_DEFECTO.eco,
+    super: parseFloat(ls('precioSuper', PRECIOS_DEFECTO.super)) || PRECIOS_DEFECTO.super
+  };
 }
 
-function mesKey(date){
-  return date.getFullYear() + '-' + String(date.getMonth()+1).padStart(2,'0');
+// ---------- cálculo de litros y rendimiento ----------
+// Lee la descripción tipo "20 eco 10 super" para saber cuánto fue de cada gasolina.
+function litrosDe(m){
+  const p = precios();
+  const desc = (m.descripcion || '').toLowerCase();
+  let eco = 0, sup = 0;
+  const re = /\$?\s*(\d+(?:[.,]\d+)?)\s*\$?\s*(eco\w*|extra|s[uú]per\w*)/g;
+  let r;
+  while((r = re.exec(desc))){
+    const val = parseFloat(r[1].replace(',', '.'));
+    if(/^s/.test(r[2])) sup += val; else eco += val;
+  }
+  const monto = Number(m.monto) || 0;
+  if(eco + sup === 0){
+    if(/s[uú]per/.test(desc)) sup = monto; else eco = monto;
+  }else if(eco + sup < monto){
+    eco += monto - (eco + sup);
+  }
+  const galones = eco / p.eco + sup / p.super;
+  return galones * LITROS_POR_GALON;
 }
 
+function esCategoriaGasolina(cat){ return (cat || '').trim().toLowerCase() === 'gasolina'; }
+
+function gasolinaOrdenada(){
+  return movimientos
+    .filter(m => esCategoriaGasolina(m.categoria))
+    .slice()
+    .sort((a,b) => a.fecha === b.fecha ? Number(a.id) - Number(b.id) : a.fecha.localeCompare(b.fecha));
+}
+
+// Rendimiento de cada tanqueada: los km se registran en la SIGUIENTE tanqueada.
+function rendimientos(){
+  const g = gasolinaOrdenada();
+  const mapa = {};
+  g.forEach((m, i) => {
+    const sig = g[i+1];
+    const litros = litrosDe(m);
+    if(sig && Number(sig.kmActual) > 0 && litros > 0){
+      const km = Number(sig.kmActual);
+      mapa[m.id] = { km, litros, kmL: km / litros, kmGal: km / (litros / LITROS_POR_GALON), costoKm: Number(m.monto) / km, monto: Number(m.monto), fecha: m.fecha };
+    }else{
+      mapa[m.id] = { enCurso: !sig, litros };
+    }
+  });
+  return { lista: g, mapa };
+}
+
+function ultimoCostoGasolina(excluirId){
+  const registros = gasolinaOrdenada().filter(m => String(m.id) !== String(excluirId));
+  if(registros.length === 0) return null;
+  return registros[registros.length - 1].monto;
+}
+
+// ---------- carga ----------
 function actualizarMesLabel(){
   document.getElementById('mesLabel').textContent = MESES[mesActual.getMonth()] + ' ' + mesActual.getFullYear();
 }
-
-function cambiarMes(delta){
-  mesActual.setMonth(mesActual.getMonth() + delta);
-  actualizarMesLabel();
-  render();
-}
+function cambiarMes(delta){ mesActual.setMonth(mesActual.getMonth() + delta); actualizarMesLabel(); render(); }
 
 async function cargarMovimientos(){
   document.getElementById('lista').innerHTML = '<div class="estado-carga">Cargando…</div>';
@@ -425,7 +469,7 @@ async function cargarMovimientos(){
     movimientos = data.movimientos;
     render();
   }catch(err){
-    document.getElementById('lista').innerHTML = '<div class="estado-carga">No se pudo conectar con la hoja.<br>Revisa la API_URL en el código.</div>';
+    document.getElementById('lista').innerHTML = '<div class="estado-carga">No se pudo conectar con la hoja.<br>Revisa tu conexión e intenta de nuevo.</div>';
     console.error(err);
   }
 }
@@ -435,31 +479,40 @@ function movimientosDelMes(){
   return movimientos.filter(m => m.fecha && m.fecha.startsWith(key));
 }
 
+// ---------- render ----------
 function render(){
   actualizarMesLabel();
   const delMes = movimientosDelMes();
+  const { lista: gasOrd, mapa } = rendimientos();
 
-  const ingresos = delMes.filter(m => m.tipo === 'Ingreso').reduce((a,b)=>a+b.monto,0);
-  const gastos = delMes.filter(m => m.tipo === 'Gasto').reduce((a,b)=>a+b.monto,0);
-  document.getElementById('totalIngresos').textContent = fmtMoney(ingresos);
+  const gastos = delMes.filter(m => m.tipo === 'Gasto').reduce((a,b)=>a + Number(b.monto),0);
   document.getElementById('totalGastos').textContent = fmtMoney(gastos);
-  document.getElementById('totalBalance').textContent = fmtMoney(ingresos - gastos);
 
-  const gasolinaDelMes = delMes.filter(m => esCategoriaGasolina(m.categoria));
-  const kmCard = document.getElementById('kmCard');
-  if(gasolinaDelMes.length > 0){
-    const kmTotales = gasolinaDelMes.reduce((a,b)=> a + (b.kmActual != null ? Number(b.kmActual) : 0), 0);
-    document.getElementById('totalKm').textContent = fmtKm(kmTotales) + ' km';
-    kmCard.style.display = 'block';
+  const kmTotales = delMes.filter(m => esCategoriaGasolina(m.categoria)).reduce((a,b)=> a + (b.kmActual != null ? Number(b.kmActual) : 0), 0);
+  document.getElementById('totalKm').innerHTML = esc(fmtKm(kmTotales)) + '<small>km</small>';
+
+  // Hero: la tanqueada más reciente que ya tiene sus km medidos
+  const hero = document.getElementById('heroContenido');
+  const medidas = gasOrd.filter(m => mapa[m.id] && mapa[m.id].kmL);
+  if(medidas.length){
+    const ult = medidas[medidas.length - 1];
+    const r = mapa[ult.id];
+    hero.innerHTML = `
+      <div class="grande"><span class="num">${fmt1(r.kmL)}</span><span class="u">km / litro</span></div>
+      <div class="sub">
+        <div>Km/galón<b>${fmt1(r.kmGal)}</b></div>
+        <div>Costo por km<b>$${r.costoKm.toFixed(3)}</b></div>
+        <div>Litros<b>${fmt1(r.litros)}</b></div>
+      </div>
+      <div class="nota">Tanqueada del ${fechaCorta(r.fecha)} · ${fmtMoney(r.monto)} · rindió ${fmtKm(r.km)} km</div>`;
   }else{
-    kmCard.style.display = 'none';
+    hero.innerHTML = `<div class="vacio-hero">Cuando registres la próxima tanqueada con los km recorridos, aquí verás cuántos km por litro te dio la anterior.</div>`;
   }
 
   let filtrados = delMes;
   const filtroEl = document.getElementById('filtroCat');
   const filtroTxt = document.getElementById('filtroCatTxt');
   const label = document.getElementById('listaLabel');
-
   if(categoriaFiltro){
     filtrados = delMes.filter(m => m.categoria === categoriaFiltro);
     filtroEl.classList.add('activo');
@@ -468,11 +521,11 @@ function render(){
     label.textContent = categoriaFiltro + ' este mes · ' + fmtMoney(total);
   }else{
     filtroEl.classList.remove('activo');
-    filtroTxt.textContent = 'Elegir detalles — filtrar por categoría';
+    filtroTxt.textContent = 'Filtrar por categoría';
     label.textContent = 'Movimientos del mes';
   }
 
-  filtrados = filtrados.slice().sort((a,b)=> b.fecha.localeCompare(a.fecha));
+  filtrados = filtrados.slice().sort((a,b)=> b.fecha === a.fecha ? Number(b.id) - Number(a.id) : b.fecha.localeCompare(a.fecha));
 
   const lista = document.getElementById('lista');
   if(filtrados.length === 0){
@@ -480,108 +533,82 @@ function render(){
     return;
   }
 
-  lista.innerHTML = filtrados.map(m => `
+  lista.innerHTML = filtrados.map(m => {
+    const esGas = esCategoriaGasolina(m.categoria);
+    const r = esGas ? mapa[m.id] : null;
+    let chip = '';
+    if(r && r.kmL) chip = `<span class="rend">⚡ ${fmt1(r.kmL)} km/L · ${fmtKm(r.km)} km</span>`;
+    else if(r && r.enCurso) chip = `<span class="rend curso">En curso · ${fmt1(r.litros)} L</span>`;
+    const metaPartes = [formatearFecha(m.fecha)];
+    if(m.descripcion && m.categoria) metaPartes.push(esc(m.descripcion));
+    if(esGas && Number(m.kmActual) > 0) metaPartes.push(fmtKm(m.kmActual) + ' km de la anterior');
+    return `
     <div class="mov">
+      <div class="ico"><svg><use href="#${esGas ? 'i-bomba' : 'i-plata'}"/></svg></div>
       <div class="izq">
-        <div class="desc">${m.categoria || m.descripcion || 'Sin categoría'}</div>
-        <div class="meta">${formatearFecha(m.fecha)}${m.descripcion && m.categoria ? ' · ' + m.descripcion : ''}${esCategoriaGasolina(m.categoria) ? ' · ' + fmtKm(m.kmActual != null ? m.kmActual : 0) + ' km recorridos' : ''} · ${m.origen || 'Manual'}</div>
+        <div class="desc">${esc(m.categoria || m.descripcion || 'Sin categoría')}</div>
+        <div class="meta">${metaPartes.join(' · ')}</div>
+        ${chip}
       </div>
       <div class="der">
         <div class="monto ${m.tipo === 'Ingreso' ? 'ingreso' : 'gasto'}">${m.tipo === 'Ingreso' ? '+' : '-'}${fmtMoney(m.monto)}</div>
-        <button class="edit" onclick="editarMovimiento('${m.id}')" title="Editar">✏️</button>
-        <button class="del" onclick="borrarMovimiento('${m.id}')" title="Eliminar">🗑</button>
+        <div class="btns">
+          <button onclick="editarMovimiento('${m.id}')" title="Editar">✏️</button>
+          <button onclick="borrarMovimiento('${m.id}')" title="Eliminar">🗑</button>
+        </div>
       </div>
-    </div>
-  `).join('');
+    </div>`;
+  }).join('');
 }
 
-function esCategoriaGasolina(cat){
-  return (cat || '').trim().toLowerCase() === 'gasolina';
-}
-
-function gasolinaOrdenada(){
-  return movimientos
-    .filter(m => esCategoriaGasolina(m.categoria))
-    .slice()
-    .sort((a,b) => a.fecha === b.fecha ? Number(a.id) - Number(b.id) : a.fecha.localeCompare(b.fecha));
-}
-
-function ultimoCostoGasolina(excluirId){
-  const registros = gasolinaOrdenada().filter(m => String(m.id) !== String(excluirId));
-  if(registros.length === 0) return null;
-  return registros[registros.length - 1].monto;
-}
-
-function categoriasGuardadasLocal(){
-  try{
-    return JSON.parse(localStorage.getItem('categoriasPersonalizadas') || '[]');
-  }catch(e){
-    return [];
-  }
-}
-
+// ---------- categorías ----------
+function categoriasGuardadasLocal(){ try{ return JSON.parse(ls('categoriasPersonalizadas', '[]')); }catch(e){ return []; } }
 function guardarCategoriaLocal(cat){
   const guardadas = categoriasGuardadasLocal();
   if(!guardadas.some(c => c.toLowerCase() === cat.toLowerCase())){
     guardadas.push(cat);
-    localStorage.setItem('categoriasPersonalizadas', JSON.stringify(guardadas));
+    lsSet('categoriasPersonalizadas', JSON.stringify(guardadas));
   }
 }
-
 function todasLasCategorias(){
   const deMovimientos = movimientos.map(m => m.categoria).filter(Boolean);
-  const locales = categoriasGuardadasLocal();
   const set = new Map();
-  [...deMovimientos, ...locales].forEach(c => set.set(c.toLowerCase(), c));
+  ['gasolina', ...deMovimientos, ...categoriasGuardadasLocal()].forEach(c => { if(!set.has(c.toLowerCase())) set.set(c.toLowerCase(), c); });
   return [...set.values()].sort((a,b) => a.localeCompare(b));
 }
-
 function renderChipsCategorias(){
   const cont = document.getElementById('chipsCategorias');
-  const cats = todasLasCategorias();
-  cont.innerHTML = cats.map(c => `
-    <button type="button" class="chip-cat${c === categoriaSeleccionada ? ' activo' : ''}" onclick="seleccionarChipCategoria('${c.replace(/'/g, "\\'")}')">${c}</button>
+  cont.innerHTML = todasLasCategorias().map(c => `
+    <button type="button" class="chip-cat${c === categoriaSeleccionada ? ' activo' : ''}" onclick="seleccionarChipCategoria('${c.replace(/'/g, "\\'")}')">${esc(c)}</button>
   `).join('') + `<button type="button" class="chip-cat nueva" onclick="mostrarFormNuevaCategoria()">+ Nueva</button>`;
 }
-
-function seleccionarChipCategoria(cat){
-  categoriaSeleccionada = cat;
-  renderChipsCategorias();
-  revisarCategoriaGasolina();
-}
-
+function seleccionarChipCategoria(cat){ categoriaSeleccionada = cat; renderChipsCategorias(); revisarCategoriaGasolina(); }
 function mostrarFormNuevaCategoria(){
   document.getElementById('nuevaCategoriaForm').style.display = 'block';
   document.getElementById('inNuevaCategoria').value = '';
   document.getElementById('inNuevaCategoria').focus();
 }
-
-function cancelarNuevaCategoria(){
-  document.getElementById('nuevaCategoriaForm').style.display = 'none';
-}
-
+function cancelarNuevaCategoria(){ document.getElementById('nuevaCategoriaForm').style.display = 'none'; }
 function confirmarNuevaCategoria(){
   const nombre = document.getElementById('inNuevaCategoria').value.trim();
-  if(!nombre){
-    mostrarToast('Escribe un nombre de categoría');
-    return;
-  }
+  if(!nombre){ mostrarToast('Escribe un nombre de categoría'); return; }
   guardarCategoriaLocal(nombre);
   categoriaSeleccionada = nombre;
   document.getElementById('nuevaCategoriaForm').style.display = 'none';
   renderChipsCategorias();
   revisarCategoriaGasolina();
 }
-
 function revisarCategoriaGasolina(){
   const campoKm = document.getElementById('campoKm');
   const contexto = document.getElementById('kmContextoPreview');
   const inKm = document.getElementById('inKmRecorrido');
-  if(esCategoriaGasolina(categoriaSeleccionada)){
+  const esGas = esCategoriaGasolina(categoriaSeleccionada);
+  document.getElementById('ayudaDesc').style.display = esGas ? 'block' : 'none';
+  if(esGas){
     campoKm.style.display = 'block';
     const costoAnterior = ultimoCostoGasolina(idEnEdicion);
     if(costoAnterior != null){
-      contexto.textContent = 'Corresponde al gasto anterior de ' + fmtMoney(costoAnterior);
+      contexto.textContent = 'Corresponde a la tanqueada anterior de ' + fmtMoney(costoAnterior);
       inKm.placeholder = 'Ej. 200.5';
     }else{
       contexto.textContent = 'Primer tanqueo registrado — no hay viaje previo que medir, se deja en 0';
@@ -594,98 +621,65 @@ function revisarCategoriaGasolina(){
   }
 }
 
-function formatearFecha(f){
-  const [y,mo,d] = f.split('-');
-  return d + '/' + mo + '/' + y;
-}
-
-// ---- Modal categorías ----
+// ---------- modal filtro ----------
 function abrirModalCategorias(){
   const delMes = movimientosDelMes();
   const categorias = {};
-  delMes.forEach(m => {
-    const cat = m.categoria || 'Sin categoría';
-    if(!categorias[cat]) categorias[cat] = 0;
-    categorias[cat]++;
-  });
-  const catList = document.getElementById('catList');
+  delMes.forEach(m => { const cat = m.categoria || 'Sin categoría'; categorias[cat] = (categorias[cat] || 0) + 1; });
   let html = `<div class="cat-item todas" onclick="seleccionarCategoria(null)"><span>Todas</span><span class="n">${delMes.length}</span></div>`;
   html += Object.keys(categorias).sort().map(cat =>
-    `<div class="cat-item" onclick="seleccionarCategoria('${cat.replace(/'/g, "\\'")}')"><span>${cat}</span><span class="n">${categorias[cat]}</span></div>`
+    `<div class="cat-item" onclick="seleccionarCategoria('${cat.replace(/'/g, "\\'")}')"><span>${esc(cat)}</span><span class="n">${categorias[cat]}</span></div>`
   ).join('');
-  catList.innerHTML = html || '<div class="vacio">Sin movimientos este mes.</div>';
+  document.getElementById('catList').innerHTML = html;
   document.getElementById('overlayCategorias').classList.add('show');
 }
-function cerrarModalCategorias(){
-  document.getElementById('overlayCategorias').classList.remove('show');
-}
-function seleccionarCategoria(cat){
-  categoriaFiltro = cat;
-  cerrarModalCategorias();
-  render();
-}
-function quitarFiltro(){
-  categoriaFiltro = null;
-  render();
-}
+function cerrarModalCategorias(){ document.getElementById('overlayCategorias').classList.remove('show'); }
+function seleccionarCategoria(cat){ categoriaFiltro = cat; cerrarModalCategorias(); render(); }
+function quitarFiltro(){ categoriaFiltro = null; render(); }
 
-// ---- Modal agregar ----
-function abrirModalAgregar(){
-  idEnEdicion = null;
-  document.getElementById('tituloModalAgregar').textContent = 'Nuevo movimiento';
-  document.getElementById('inFecha').value = new Date().toISOString().slice(0,10);
-  elegirTipo('Gasto');
-  categoriaSeleccionada = '';
-  renderChipsCategorias();
+// ---------- modal agregar / editar ----------
+function limpiarFormulario(){
   document.getElementById('nuevaCategoriaForm').style.display = 'none';
   document.getElementById('inDescripcion').value = '';
   document.getElementById('inMonto').value = '';
   document.getElementById('campoKm').style.display = 'none';
   document.getElementById('inKmRecorrido').value = '';
   document.getElementById('kmContextoPreview').textContent = '';
+  document.getElementById('ayudaDesc').style.display = 'none';
+}
+function abrirModalAgregar(){
+  idEnEdicion = null;
+  limpiarFormulario();
+  document.getElementById('tituloModalAgregar').textContent = 'Nueva tanqueada';
+  const hoy = new Date();
+  document.getElementById('inFecha').value = hoy.getFullYear() + '-' + String(hoy.getMonth()+1).padStart(2,'0') + '-' + String(hoy.getDate()).padStart(2,'0');
+  elegirTipo('Gasto');
+  categoriaSeleccionada = 'gasolina';
+  renderChipsCategorias();
+  revisarCategoriaGasolina();
   document.getElementById('overlayAgregar').classList.add('show');
 }
-
 function editarMovimiento(id){
   const m = movimientos.find(x => String(x.id) === String(id));
   if(!m) return;
   idEnEdicion = id;
+  limpiarFormulario();
   document.getElementById('tituloModalAgregar').textContent = 'Editar movimiento';
-
   elegirTipo(m.tipo === 'Ingreso' ? 'Ingreso' : 'Gasto');
   categoriaSeleccionada = m.categoria || '';
   renderChipsCategorias();
-  document.getElementById('nuevaCategoriaForm').style.display = 'none';
+  revisarCategoriaGasolina();
   document.getElementById('inDescripcion').value = m.descripcion || '';
   document.getElementById('inMonto').value = m.monto;
   document.getElementById('inFecha').value = m.fecha;
-
-  if(esCategoriaGasolina(m.categoria)){
-    document.getElementById('campoKm').style.display = 'block';
-    document.getElementById('inKmRecorrido').value = m.kmActual != null ? m.kmActual : '';
-    const costoAnterior = ultimoCostoGasolina(id);
-    document.getElementById('kmContextoPreview').textContent = costoAnterior != null
-      ? 'Corresponde al gasto anterior de ' + fmtMoney(costoAnterior)
-      : 'Primer tanqueo registrado — no hay viaje previo que medir';
-  }else{
-    document.getElementById('campoKm').style.display = 'none';
-    document.getElementById('inKmRecorrido').value = '';
-    document.getElementById('kmContextoPreview').textContent = '';
-  }
-
+  if(esCategoriaGasolina(m.categoria)) document.getElementById('inKmRecorrido').value = m.kmActual != null ? m.kmActual : '';
   document.getElementById('overlayAgregar').classList.add('show');
 }
-
 function cerrarModalAgregar(){
   document.getElementById('overlayAgregar').classList.remove('show');
   idEnEdicion = null;
   categoriaSeleccionada = '';
-  document.getElementById('nuevaCategoriaForm').style.display = 'none';
-  document.getElementById('inDescripcion').value = '';
-  document.getElementById('inMonto').value = '';
-  document.getElementById('campoKm').style.display = 'none';
-  document.getElementById('inKmRecorrido').value = '';
-  document.getElementById('kmContextoPreview').textContent = '';
+  limpiarFormulario();
 }
 function elegirTipo(tipo){
   tipoSeleccionado = tipo;
@@ -698,43 +692,34 @@ async function guardarMovimiento(){
   const descripcion = document.getElementById('inDescripcion').value.trim();
   const monto = parseFloat(document.getElementById('inMonto').value);
   const fecha = document.getElementById('inFecha').value;
-
-  if(!categoria || !monto || monto <= 0 || !fecha){
-    mostrarToast('Completa categoría, monto y fecha');
-    return;
-  }
+  if(!categoria || !monto || monto <= 0 || !fecha){ mostrarToast('Completa categoría, monto y fecha'); return; }
 
   let kmActual = null;
   if(esCategoriaGasolina(categoria)){
     const kmVal = document.getElementById('inKmRecorrido').value;
     const costoAnterior = ultimoCostoGasolina(idEnEdicion);
-    if(costoAnterior != null && (kmVal === '' || Number(kmVal) <= 0)){
-      mostrarToast('Ingresa los km recorridos');
-      return;
-    }
+    if(costoAnterior != null && (kmVal === '' || Number(kmVal) <= 0)){ mostrarToast('Ingresa los km recorridos'); return; }
     kmActual = kmVal !== '' ? Number(kmVal) : 0;
   }
 
   const btn = document.getElementById('btnGuardar');
   btn.disabled = true; btn.textContent = 'Guardando…';
-
+  const editando = !!idEnEdicion;
   try{
     const res = await fetch(API_URL, {
       method: 'POST',
       headers: {'Content-Type': 'text/plain'},
       body: JSON.stringify({
-        action: idEnEdicion ? 'edit' : 'add',
-        id: idEnEdicion,
-        tipo: tipoSeleccionado,
+        action: editando ? 'edit' : 'add',
+        id: idEnEdicion, tipo: tipoSeleccionado,
         categoria, descripcion, monto, fecha,
-        origen: 'Manual',
-        kmAnterior: null, kmActual
+        origen: 'Manual', kmAnterior: null, kmActual
       })
     });
     const data = await res.json();
     if(!data.ok) throw new Error(data.error);
     cerrarModalAgregar();
-    mostrarToast(idEnEdicion ? 'Movimiento actualizado' : 'Movimiento guardado');
+    mostrarToast(editando ? 'Movimiento actualizado' : 'Tanqueada guardada');
     await cargarMovimientos();
   }catch(err){
     mostrarToast('Error al guardar');
@@ -747,11 +732,7 @@ async function guardarMovimiento(){
 async function borrarMovimiento(id){
   if(!confirm('¿Eliminar este movimiento?')) return;
   try{
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      headers: {'Content-Type': 'text/plain'},
-      body: JSON.stringify({action:'delete', id})
-    });
+    const res = await fetch(API_URL, { method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify({action:'delete', id}) });
     const data = await res.json();
     if(!data.ok) throw new Error(data.error);
     mostrarToast('Eliminado');
@@ -762,6 +743,33 @@ async function borrarMovimiento(id){
   }
 }
 
+// ---------- diseño y precios ----------
+const COLOR_BARRA = { nocturno:'#0B0F0D', pista:'#F3F1EA', aurora:'#140F2E' };
+function marcarTema(){
+  const t = document.documentElement.dataset.tema;
+  document.querySelectorAll('.tema-op').forEach(b => b.classList.toggle('activo', b.dataset.t === t));
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', COLOR_BARRA[t] || '#0B0F0D');
+}
+function ponerTema(t){ document.documentElement.dataset.tema = t; lsSet('tema', t); marcarTema(); }
+function abrirModalTema(){
+  const p = precios();
+  document.getElementById('inPrecioEco').value = p.eco;
+  document.getElementById('inPrecioSuper').value = p.super;
+  marcarTema();
+  document.getElementById('overlayTema').classList.add('show');
+}
+function guardarPrecios(){
+  const e = parseFloat(document.getElementById('inPrecioEco').value);
+  const s = parseFloat(document.getElementById('inPrecioSuper').value);
+  if(e > 0) lsSet('precioEco', e);
+  if(s > 0) lsSet('precioSuper', s);
+  document.getElementById('overlayTema').classList.remove('show');
+  render();
+}
+
+// Cerrar modales tocando afuera
+document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if(e.target === o) o.classList.remove('show'); }));
+
 function mostrarToast(msg){
   const t = document.getElementById('toast');
   t.textContent = msg;
@@ -770,6 +778,7 @@ function mostrarToast(msg){
 }
 
 // Init
+marcarTema();
 actualizarMesLabel();
 cargarMovimientos();
 </script>
